@@ -33,7 +33,7 @@
 	<key>SUFeedURL</key>
 	<string>https://github.com/jstilwell/logi-charge-status/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string></string>
+	<string>P/P2Ixps28bzA9OXQn96eJDP37QTzgYpWhRmoUG4ICo=</string>
 	<key>SURequireSignedFeed</key>
 	<true/>
 	<key>SUVerifyUpdateBeforeExtraction</key>
