@@ -65,4 +65,19 @@ struct HIDPPTests {
     @Test func cutsTheNameToItsLength() {
         #expect(HIDPP.nameChunk(from: Array("MX Master 4".utf8) + [0, 0, 0, 0, 0], remaining: 11) == Array("MX Master 4".utf8))
     }
+
+    @Test func readsABluetoothDeviceAtTheDirectIndex() {
+        let request = HIDPP.featureIndexRequest(slot: HIDPP.directIndex, feature: .unifiedBattery)
+        #expect(request[1] == 0xFF)
+        let report = bytes("11 FF 00 0B 08 00 05 00 00 00 00 00 00 00 00 00 00 00 00 00")
+        guard case .answer(let params) = HIDPP.reply(to: request, in: report) else { Issue.record("no answer"); return }
+        #expect(HIDPP.featureIndex(from: params) == 8)
+    }
+
+    @Test func tellsBluetoothFromAReceiver() {
+        #expect(ReceiverChannel.isBluetooth(transport: "Bluetooth Low Energy"))
+        #expect(ReceiverChannel.isBluetooth(transport: "Bluetooth"))
+        #expect(!ReceiverChannel.isBluetooth(transport: "USB"))
+        #expect(!ReceiverChannel.isBluetooth(transport: nil))
+    }
 }

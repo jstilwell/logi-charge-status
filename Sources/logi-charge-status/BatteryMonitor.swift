@@ -6,12 +6,14 @@ let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "logi-charge-status"
 
 /// One device paired to a receiver, as last read.
 struct DeviceStatus: Equatable, Identifiable {
-    /// The receiver's location and the slot: stable while the receiver stays in the same port.
+    /// The receiver's or Bluetooth device's location, and the slot: stable while it stays connected
+    /// the same way.
     let id: String
     var name: String
     var kind: DeviceKind
     var battery: Battery
-    var receiver: String
+    /// How it's connected: "USB Receiver, slot 1", or "Bluetooth".
+    var connection: String
     var slot: UInt8
     var updated: Date
     /// False when the last read got no answer, as when the device is asleep or off; the rest is
@@ -39,8 +41,10 @@ struct DeviceStatus: Equatable, Identifiable {
 @MainActor
 final class BatteryMonitor {
     private(set) var devices: [DeviceStatus] = []
-    /// Set when a receiver is plugged in but can't be opened.
+    /// Set when a receiver or device is connected but can't be opened.
     private(set) var openFailure: IOReturn?
+    /// Ones macOS wouldn't let us open, as without Input Monitoring access: tried again on each refresh.
+    private var unopened: [IOHIDDevice] = []
     var onChange: (() -> Void)?
     /// Called each time a refresh has read every slot.
     var onRefreshed: (() -> Void)?
@@ -51,10 +55,13 @@ final class BatteryMonitor {
     private var refreshAgain = false
 
     func start() {
-        // Logitech's HID++ interface: vendor-defined usage page 0xFF00, on Bolt, Unifying, and
-        // Lightspeed receivers alike.
-        let match: [String: Any] = [kIOHIDVendorIDKey: 0x046D, kIOHIDPrimaryUsagePageKey: 0xFF00]
-        IOHIDManagerSetDeviceMatching(manager, match as CFDictionary)
+        // Logitech's HID++ interface: vendor-defined usage page 0xFF00 on Bolt, Unifying, and
+        // Lightspeed receivers, and 0xFF43 among the collections of a device on Bluetooth.
+        let matches: [[String: Any]] = [
+            [kIOHIDVendorIDKey: 0x046D, kIOHIDPrimaryUsagePageKey: 0xFF00],
+            [kIOHIDVendorIDKey: 0x046D, kIOHIDDeviceUsagePageKey: 0xFF43],
+        ]
+        IOHIDManagerSetDeviceMatchingMultiple(manager, matches as CFArray)
         let context = Unmanaged.passUnretained(self).toOpaque()
         IOHIDManagerRegisterDeviceMatchingCallback(manager, { context, _, _, device in
             let monitor = Unmanaged<BatteryMonitor>.fromOpaque(context!).takeUnretainedValue()
@@ -69,21 +76,34 @@ final class BatteryMonitor {
     }
 
     private func added(_ device: IOHIDDevice) {
-        do {
-            channels.append(try ReceiverChannel(device: device))
-            openFailure = nil
-        } catch ReceiverChannel.Failure.notOpened(let result) {
-            log.error("Couldn't open a receiver: \(UInt32(bitPattern: result), format: .hex)")
-            openFailure = result
-            onChange?()
-            return
-        } catch {
-            return
-        }
+        guard open(device) else { return }
         refresh()
     }
 
+    /// Whether `device` opened. One macOS refuses is kept to try again, and asks for access.
+    private func open(_ device: IOHIDDevice) -> Bool {
+        guard !channels.contains(where: { $0.device === device }) else { return true }
+        do {
+            channels.append(try ReceiverChannel(device: device))
+            unopened.removeAll { $0 === device }
+            openFailure = unopened.isEmpty ? nil : openFailure
+            return true
+        } catch ReceiverChannel.Failure.notOpened(let result) {
+            log.error("Couldn't open a Logitech device: \(UInt32(bitPattern: result), format: .hex)")
+            openFailure = result
+            if !unopened.contains(where: { $0 === device }) { unopened.append(device) }
+            // A Bluetooth mouse or keyboard needs Input Monitoring; this asks once, and lists the app
+            // in System Settings.
+            if result == kIOReturnNotPermitted { IOHIDRequestAccess(kIOHIDRequestTypeListenEvent) }
+            onChange?()
+            return false
+        } catch {
+            return false
+        }
+    }
+
     private func removed(_ device: IOHIDDevice) {
+        unopened.removeAll { $0 === device }
         guard let index = channels.firstIndex(where: { $0.device === device }) else { return }
         let channel = channels.remove(at: index)
         channel.close()
@@ -95,11 +115,13 @@ final class BatteryMonitor {
     func refresh() {
         guard !isRefreshing else { refreshAgain = true; return }
         isRefreshing = true
+        // Access may have been granted since.
+        for device in unopened { _ = open(device) }
         Task {
             repeat {
                 refreshAgain = false
                 for channel in channels {
-                    for slot in HIDPP.slots { await read(slot: slot, of: channel) }
+                    for slot in channel.slots { await read(slot: slot, of: channel) }
                 }
             } while refreshAgain
             isRefreshing = false
@@ -112,7 +134,8 @@ final class BatteryMonitor {
         do {
             guard let battery = try await battery(slot: slot, channel: channel) else { return }
             let (name, kind) = try await identity(slot: slot, channel: channel)
-            let status = DeviceStatus(id: id, name: name, kind: kind, battery: battery, receiver: channel.name, slot: slot, updated: .now)
+            let connection = channel.isBluetooth ? "Bluetooth" : "\(channel.name), slot \(slot)"
+            let status = DeviceStatus(id: id, name: name, kind: kind, battery: battery, connection: connection, slot: slot, updated: .now)
             if let index = devices.firstIndex(where: { $0.id == id }) { devices[index] = status } else { devices.append(status) }
         } catch {
             // An empty slot, or a device that's asleep or off: the receiver can't tell them apart,
@@ -120,7 +143,7 @@ final class BatteryMonitor {
             guard let index = devices.firstIndex(where: { $0.id == id }), devices[index].isResponding else { return }
             devices[index].isResponding = false
         }
-        devices.sort { ($0.receiver, $0.slot) < ($1.receiver, $1.slot) }
+        devices.sort { ($0.connection, $0.slot) < ($1.connection, $1.slot) }
         onChange?()
     }
 

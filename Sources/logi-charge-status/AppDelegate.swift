@@ -75,10 +75,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     private func rebuildMenu() {
         menu.removeAllItems()
         if monitor.devices.isEmpty {
-            menu.addItem(info(monitor.openFailure == nil ? "No Logitech receiver or device found" : "Couldn't open the Logitech receiver"))
-            if monitor.openFailure == kIOReturnNotPermitted {
-                menu.addItem(action("Allow Input Monitoring…", #selector(openInputMonitoring)))
-            }
+            menu.addItem(info(monitor.openFailure == nil ? "No Logitech receiver or device found" : "Couldn't open a Logitech device"))
+        }
+        // A Bluetooth device can't be read without it, even while a receiver's devices are.
+        if monitor.openFailure == kIOReturnNotPermitted {
+            menu.addItem(action("Allow Input Monitoring…", #selector(openInputMonitoring)))
+            menu.addItem(.separator())
         }
         for device in monitor.devices {
             let name = info(device.name, primary: true)
@@ -90,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
             let parts: [String?] = [battery.summary, level, battery.charging.rawValue, battery.power?.rawValue]
             menu.addItem(info(parts.compactMap { $0 }.joined(separator: " · ")))
             let age = RelativeDateTimeFormatter().localizedString(for: device.updated, relativeTo: .now)
-            menu.addItem(info(device.isResponding ? "\(device.receiver), slot \(device.slot) · read \(age)" : "Not responding (asleep or off) · read \(age)"))
+            menu.addItem(info(device.isResponding ? "\(device.connection) · read \(age)" : "Not responding (asleep or off) · read \(age)"))
             menu.addItem(.separator())
         }
         if monitor.devices.isEmpty { menu.addItem(.separator()) }

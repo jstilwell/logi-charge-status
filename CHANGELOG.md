@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.0 - 12-14-2026
+
+### Added
+
+- Reads Logitech mice, keyboards, and trackpads connected over Bluetooth, not only those on a receiver; the menu shows "Bluetooth" where it shows a receiver's slot.
+- Asks for Input Monitoring access when a Bluetooth device needs it, and offers Allow Input Monitoring in the menu until it's on.
+
 ## 0.1.1 - 12-14-2026
 
 ### Fixed
