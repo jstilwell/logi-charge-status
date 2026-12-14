@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     private let menu = NSMenu()
     private var style = MenuBarStyle(defaults: .standard)
     private var timer: Timer?
+    private var aboutWindow: AboutWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Updates.shared.start()
@@ -180,21 +181,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     @objc private func checkForUpdates() { Updates.shared.checkForUpdates() }
 
     @objc private func about() {
-        NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: Self.credits])
-    }
-
-    /// The website and contact address, as links, under the version in the About window.
-    static var credits: NSAttributedString {
-        let centered = NSMutableParagraphStyle()
-        centered.alignment = .center
-        let style: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .paragraphStyle: centered]
-        let credits = NSMutableAttributedString()
-        for (title, link) in [("logi-charge-status.jesse.id", "https://logi-charge-status.jesse.id"), ("contact@jesse.id", "mailto:contact@jesse.id")] {
-            if credits.length > 0 { credits.append(NSAttributedString(string: "\n", attributes: style)) }
-            credits.append(NSAttributedString(string: title, attributes: style.merging([.link: URL(string: link)!]) { $1 }))
-        }
-        return credits
+        if aboutWindow == nil { aboutWindow = AboutWindowController() }
+        aboutWindow?.show()
     }
 
     @objc private func openInputMonitoring() {
