@@ -32,8 +32,12 @@ Logitech devices speak HID++ 2.0, a vendor protocol carried in HID reports on th
   feature (index 0) where UnifiedBattery (`0x1004`) is, falling back to BatteryStatus (`0x1000`) for
   older devices, then DeviceName (`0x0005`) for the name and kind. The receiver answers an empty slot
   and a sleeping device with the same error, so a device read before stays, marked as not answering.
-- `AppDelegate.swift`: the menu bar item and menu. It refreshes every five minutes, on wake, when a
-  receiver is plugged in, and when the menu opens.
+- `AppDelegate.swift`: the menu bar items (one, or one per device) and their shared menu. It refreshes
+  every five minutes, on wake, when a receiver is plugged in, and when the menu opens.
+- `MenuBarStyle.swift`: the Menu Bar settings, saved in user defaults, and what they mean for which
+  items show and what each shows. Icons and percentages can't both be off.
+- `MenuBarIcon.swift`: the SF Symbol for the device's kind, with a bolt over its corner while it's on
+  power, drawn in a bitmap of its own so the gap cut around the bolt stays inside the icon.
 
 No code comes from hidapitester or Solaar (both GPL). Tested with an MX Master 4 on a Logi Bolt
 receiver; Unifying and Lightspeed receivers use the same interface and slots.

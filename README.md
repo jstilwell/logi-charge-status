@@ -24,9 +24,11 @@
 
 ## What it does
 
-- **Battery in the menu bar**: the percentage, with a bolt while charging and red when it's low.
+- **Battery in the menu bar**: the device's icon and percentage, red when it's low. The icon gets a
+  bolt while the device is charging or plugged in.
 - **Any model**: mice, keyboards, and trackpads; every device paired to every receiver plugged in.
-  With several, the menu bar shows the one with the least charge.
+- **Your choice of menu bar**: icons, percentages, or both; just the device with the lowest battery, or
+  every device side by side. All under **Menu Bar** in its menu.
 - **Details on click**: each device's charge, level, charging state, power source, and when it was
   last read. A device that's asleep keeps its last reading, marked as not answering.
 - **Light**: reads every five minutes, on wake, and when you open the menu. No Logi Options+ needed,
