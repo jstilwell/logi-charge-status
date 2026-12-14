@@ -105,6 +105,10 @@ final class BatteryMonitor {
 
     private func removed(_ device: IOHIDDevice) {
         unopened.removeAll { $0 === device }
+        if unopened.isEmpty, openFailure != nil {
+            openFailure = nil
+            onChange?()
+        }
         guard let index = channels.firstIndex(where: { $0.device === device }) else { return }
         let channel = channels.remove(at: index)
         channel.close()
