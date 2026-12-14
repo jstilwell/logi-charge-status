@@ -20,10 +20,11 @@ struct DeviceStatus: Equatable, Identifiable {
     /// what it said before.
     var isResponding = true
 
-    /// The device the menu bar shows: the one with the least charge, among those answering if any are.
+    /// The device the menu bar shows: one that needs charging, else the one with the least charge, among
+    /// those answering if any are.
     static func shown(in devices: [DeviceStatus]) -> DeviceStatus? {
         let candidates = devices.contains(where: \.isResponding) ? devices.filter(\.isResponding) : devices
-        return candidates.min { $0.chargeRank < $1.chargeRank }
+        return candidates.min { ($0.battery.needsCharge ? 0 : 1, $0.chargeRank) < ($1.battery.needsCharge ? 0 : 1, $1.chargeRank) }
     }
 
     private var chargeRank: Int {
