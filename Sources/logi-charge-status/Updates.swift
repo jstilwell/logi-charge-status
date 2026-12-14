@@ -8,7 +8,7 @@ final class Updates: NSObject {
     static let shared = Updates()
 
     /// Whether this build updates itself at all.
-    private(set) var isAvailable = false
+    var isAvailable: Bool { controller != nil }
     /// A version a scheduled check found, which the menu offers until the user looks at it.
     private(set) var waitingVersion: String?
     var onChange: (() -> Void)?
@@ -18,7 +18,6 @@ final class Updates: NSObject {
     func start() {
         guard controller == nil, Self.isConfigured(Bundle.main.infoDictionary ?? [:]) else { return }
         controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: self)
-        isAvailable = true
     }
 
     /// Whether `info` names a feed and the key its updates are signed with.

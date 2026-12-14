@@ -6,7 +6,6 @@ import Foundation
 /// A long report is 20 bytes: report ID 0x11, the device's slot on the receiver, a feature index,
 /// the function number (high nibble) with our software ID (low nibble), then up to 16 parameter bytes.
 enum HIDPP {
-    static let shortReportID: UInt8 = 0x10
     static let longReportID: UInt8 = 0x11
     static let longLength = 20
     /// Marks replies to our requests apart from other apps' (Logi Options+ uses its own) and from
