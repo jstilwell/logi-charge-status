@@ -35,9 +35,23 @@ struct MenuBarStyle: Equatable {
         return showsEveryDevice ? devices : [DeviceStatus.shown(in: devices)]
     }
 
-    /// What an item shows. The icon stays when there's no text, so an item is never empty.
+    /// What an item shows. The icon stays when there's no text, so an item is never empty. A device that
+    /// needs charging shows its charge even with percentages off, so low reads as more than an icon's color.
     func content(for device: DeviceStatus?) -> (text: String, showsIcon: Bool) {
-        let text = showsPercentages ? device?.battery.summary ?? "" : ""
+        let text = showsPercentages || device?.battery.needsCharge == true ? device?.battery.summary ?? "" : ""
         return (text, showsIcons || text.isEmpty)
+    }
+
+    /// What VoiceOver says for an item, whatever it shows.
+    static func accessibilityLabel(for device: DeviceStatus?) -> String {
+        guard let device else { return "logi-charge-status: no Logitech device found" }
+        let battery = device.battery
+        let parts: [String?] = [
+            "\(device.name), battery \(battery.summary)",
+            battery.isCharging ? "charging" : battery.isPowered ? "on power" : nil,
+            battery.needsCharge ? "low" : nil,
+            device.isResponding ? nil : "not responding",
+        ]
+        return parts.compactMap { $0 }.joined(separator: ", ")
     }
 }

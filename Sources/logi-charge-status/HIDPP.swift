@@ -133,6 +133,8 @@ struct Battery: Equatable {
     var isCharging: Bool { charging == .charging || charging == .chargingSlowly }
     /// On a cable or a charger: charging, or full and still connected.
     var isPowered: Bool { isCharging || charging == .charged || power == .wired || power == .wireless }
+    /// Low and not on power: the menu bar shows the charge, in red.
+    var needsCharge: Bool { isLow && !isPowered }
 
     /// "86%", or the level for a device without a percentage.
     var summary: String { percent.map { "\($0)%" } ?? level?.rawValue ?? "?" }

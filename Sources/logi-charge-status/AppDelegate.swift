@@ -50,10 +50,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
             button.image = showsIcon ? MenuBarIcon.image(for: device?.kind ?? .mouse, powered: device?.battery.isPowered == true) : nil
             let font = NSFont.menuBarFont(ofSize: 0)
             var attributes: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: font.pointSize, weight: .regular)]
-            if device?.battery.isLow == true, device?.battery.isPowered == false { attributes[.foregroundColor] = NSColor.systemRed }
+            if device?.battery.needsCharge == true { attributes[.foregroundColor] = NSColor.systemRed }
             button.attributedTitle = NSAttributedString(string: showsIcon && !text.isEmpty ? " " + text : text, attributes: attributes)
             button.appearsDisabled = device.map { !$0.isResponding } ?? true
             button.toolTip = device.map { "\($0.name): \($0.battery.summary)" } ?? "No Logitech device found"
+            let label = MenuBarStyle.accessibilityLabel(for: device)
+            button.setAccessibilityLabel(index == 0 && Updates.shared.waitingVersion != nil ? label + ", update available" : label)
         }
     }
 

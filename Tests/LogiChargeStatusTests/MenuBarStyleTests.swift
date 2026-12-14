@@ -35,6 +35,19 @@ struct MenuBarStyleTests {
         style.showsIcons = true
         style.showsPercentages = false
         #expect(style.content(for: device(1, percent: 80)) == ("", true))
+        // Low shows its number anyway, but not while it charges.
+        #expect(style.content(for: device(1, percent: 8)) == ("8%", true))
+        #expect(style.content(for: device(1, percent: 8, charging: .charging)) == ("", true))
+    }
+
+    @Test func describesAnItemForVoiceOver() {
+        #expect(MenuBarStyle.accessibilityLabel(for: device(1, percent: 80)) == "Device 1, battery 80%")
+        #expect(MenuBarStyle.accessibilityLabel(for: device(1, percent: 8)) == "Device 1, battery 8%, low")
+        #expect(MenuBarStyle.accessibilityLabel(for: device(1, percent: 8, charging: .charging)) == "Device 1, battery 8%, charging")
+        var asleep = device(1, percent: 50, power: .wired)
+        asleep.isResponding = false
+        #expect(MenuBarStyle.accessibilityLabel(for: asleep) == "Device 1, battery 50%, on power, not responding")
+        #expect(MenuBarStyle.accessibilityLabel(for: nil) == "logi-charge-status: no Logitech device found")
     }
 
     @Test func savesAndLoads() {
