@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import Testing
 @testable import logi_charge_status
 
@@ -28,13 +28,8 @@ struct AppTests {
         #expect(!Updates.isConfigured(["SUFeedURL": "http://example.com/appcast.xml", "SUPublicEDKey": "abc"]))
     }
 
-    @MainActor @Test func aboutLinksToTheWebsiteAndEmail() {
-        let credits = AppDelegate.credits
-        var links: [String] = []
-        credits.enumerateAttribute(.link, in: NSRange(location: 0, length: credits.length)) { value, _, _ in
-            if let url = value as? URL { links.append(url.absoluteString) }
-        }
-        #expect(credits.string == "logi-charge-status.jesse.id\ncontact@jesse.id")
-        #expect(links == ["https://logi-charge-status.jesse.id", "mailto:contact@jesse.id"])
+    @Test func aboutLinksToTheWebsiteAndEmail() {
+        #expect(AboutView.website.absoluteString == "https://logi-charge-status.jesse.id")
+        #expect(AboutView.email == "contact@jesse.id")
     }
 }

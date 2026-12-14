@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.1 - 12-14-2026
+
+### Fixed
+
+- About logi-charge-status always opens its window in front, instead of sometimes opening it behind other apps.
+
 ## 0.1.0 - 12-14-2026
 
 ### Added
