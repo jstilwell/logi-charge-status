@@ -55,6 +55,9 @@ struct HIDPPTests {
         #expect(battery == Battery(percent: nil, level: .low, charging: .discharging, power: .unplugged))
         #expect(battery?.summary == "Low")
         #expect(battery?.isLow == true)
+        // The level isn't said twice when it is the summary.
+        #expect(battery?.details == "Low · On battery · Unplugged")
+        #expect(Battery(percent: 86, level: .good, charging: .discharging, power: nil).details == "86% · Good · On battery")
     }
 
     @Test func readsOlderBatteryStatus() {

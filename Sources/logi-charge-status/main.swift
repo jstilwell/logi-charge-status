@@ -2,12 +2,8 @@ import AppKit
 
 /// Prints what `monitor` found and quits: the menu's contents, for a terminal.
 @MainActor func printStatus(of monitor: BatteryMonitor) -> Never {
-    if monitor.devices.isEmpty { print("No Logitech receiver or device found") }
-    for device in monitor.devices {
-        let battery = device.battery
-        let details = [battery.level?.rawValue, battery.charging.rawValue, battery.power?.rawValue].compactMap { $0 }
-        print("\(device.name) (\(device.connection)): \(battery.summary) · \(details.joined(separator: " · "))")
-    }
+    if monitor.devices.isEmpty { print(monitor.nothingRead) }
+    for device in monitor.devices { print("\(device.name) (\(device.connection)): \(device.battery.details)") }
     exit(monitor.devices.isEmpty ? 1 : 0)
 }
 

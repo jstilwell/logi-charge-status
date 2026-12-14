@@ -6,7 +6,6 @@ import Foundation
 /// A long report is 20 bytes: report ID 0x11, the device's slot on the receiver, a feature index,
 /// the function number (high nibble) with our software ID (low nibble), then up to 16 parameter bytes.
 enum HIDPP {
-    static let shortReportID: UInt8 = 0x10
     static let longReportID: UInt8 = 0x11
     static let longLength = 20
     /// Marks replies to our requests apart from other apps' (Logi Options+ uses its own) and from
@@ -138,6 +137,11 @@ struct Battery: Equatable {
 
     /// "86%", or the level for a device without a percentage.
     var summary: String { percent.map { "\($0)%" } ?? level?.rawValue ?? "?" }
+    /// Everything it says, for the menu and `--status`: "86% · Good · On battery". The level only
+    /// alongside a percentage: without one, the summary is the level.
+    var details: String {
+        [summary, percent == nil ? nil : level?.rawValue, charging.rawValue, power?.rawValue].compactMap { $0 }.joined(separator: " · ")
+    }
 }
 
 /// What the device calls itself (DeviceName function 2).

@@ -20,10 +20,11 @@ struct DeviceStatus: Equatable, Identifiable {
     /// what it said before.
     var isResponding = true
 
-    /// The device the menu bar shows: the one with the least charge, among those answering if any are.
+    /// The device the menu bar shows: one that needs charging, else the one with the least charge, among
+    /// those answering if any are.
     static func shown(in devices: [DeviceStatus]) -> DeviceStatus? {
         let candidates = devices.contains(where: \.isResponding) ? devices.filter(\.isResponding) : devices
-        return candidates.min { $0.chargeRank < $1.chargeRank }
+        return candidates.min { ($0.battery.needsCharge ? 0 : 1, $0.chargeRank) < ($1.battery.needsCharge ? 0 : 1, $1.chargeRank) }
     }
 
     private var chargeRank: Int {
@@ -45,6 +46,8 @@ final class BatteryMonitor {
     private(set) var openFailure: IOReturn?
     /// Ones macOS wouldn't let us open, as without Input Monitoring access: tried again on each refresh.
     private var unopened: [IOHIDDevice] = []
+    /// Why `devices` is empty, for the menu and `--status`.
+    var nothingRead: String { openFailure == nil ? "No Logitech receiver or device found" : "Couldn't open a Logitech device" }
     var onChange: (() -> Void)?
     /// Called each time a refresh has read every slot.
     var onRefreshed: (() -> Void)?
@@ -104,6 +107,10 @@ final class BatteryMonitor {
 
     private func removed(_ device: IOHIDDevice) {
         unopened.removeAll { $0 === device }
+        if unopened.isEmpty, openFailure != nil {
+            openFailure = nil
+            onChange?()
+        }
         guard let index = channels.firstIndex(where: { $0.device === device }) else { return }
         let channel = channels.remove(at: index)
         channel.close()
@@ -136,7 +143,15 @@ final class BatteryMonitor {
             let (name, kind) = try await identity(slot: slot, channel: channel)
             let connection = channel.isBluetooth ? "Bluetooth" : "\(channel.name), slot \(slot)"
             let status = DeviceStatus(id: id, name: name, kind: kind, battery: battery, connection: connection, slot: slot, updated: .now)
-            if let index = devices.firstIndex(where: { $0.id == id }) { devices[index] = status } else { devices.append(status) }
+            if let index = devices.firstIndex(where: { $0.id == id }) {
+                var before = devices[index]
+                before.updated = status.updated
+                devices[index] = status
+                // Only the read time moved: redrawing would rebuild an open menu under the cursor.
+                if before == status { return }
+            } else {
+                devices.append(status)
+            }
         } catch {
             // An empty slot, or a device that's asleep or off: the receiver can't tell them apart,
             // so a device read before stays, marked as not answering.
