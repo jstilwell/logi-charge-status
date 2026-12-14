@@ -110,7 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         }
         menu.addItem(.separator())
         menu.addItem(action("About logi-charge-status", #selector(about)))
-        menu.addItem(action("Quit", #selector(NSApplication.terminate(_:)), key: "q", target: NSApp))
+        menu.addItem(action("Quit logi-charge-status", #selector(NSApplication.terminate(_:)), key: "q", target: NSApp))
     }
 
     /// A line of status: not clickable, drawn in the menu's text colors rather than dimmed.
