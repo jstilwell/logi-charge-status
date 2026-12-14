@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Your Logitech mouse's battery, in the menu bar.</strong><br>
-  For devices on a Logi Bolt or Unifying receiver, where macOS shows no battery level at all.
+  For devices on a Logi Bolt or Unifying receiver or on Bluetooth, where macOS shows no battery level.
 </p>
 
 <p align="center">
@@ -26,7 +26,8 @@
 
 - **Battery in the menu bar**: the device's icon and percentage, red when it's low. The icon gets a
   bolt while the device is charging or plugged in.
-- **Any model**: mice, keyboards, and trackpads; every device paired to every receiver plugged in.
+- **Any model**: mice, keyboards, and trackpads; every device paired to every receiver plugged in, and
+  every Logitech device connected over Bluetooth.
 - **Your choice of menu bar**: icons, percentages, or both; just the device with the lowest battery, or
   every device side by side. All under **Menu Bar** in its menu.
 - **Details on click**: each device's charge, level, charging state, power source, and when it was
@@ -45,12 +46,16 @@ Login** in its menu.
 ## Requirements
 
 - macOS 14 or later, on Apple silicon or Intel.
-- A Logitech device on a Logi Bolt, Unifying, or Lightspeed receiver that reports its battery (most
-  from the last decade do). Devices paired over Bluetooth aren't read.
+- A Logitech device that reports its battery (most from the last decade do), on a Logi Bolt,
+  Unifying, or Lightspeed receiver, or connected over Bluetooth.
+- For Bluetooth devices, Input Monitoring access: the app asks the first time, and its menu offers
+  **Allow Input Monitoring…** until it's on.
 
 ## Privacy
 
-It talks only to your receiver and, to check for updates, to GitHub. Nothing is collected or sent.
+It talks only to your Logitech devices and, to check for updates, to GitHub. Input Monitoring is used
+only to open a Bluetooth device's battery reports, never to read what you type. Nothing is collected
+or sent.
 
 ## Building
 

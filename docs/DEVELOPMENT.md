@@ -15,7 +15,7 @@ make release          # a notarized DMG and a signed appcast (bin/build-release.
 ```
 
 `build/logi-charge-status.app/Contents/MacOS/logi-charge-status --status` reads once and prints what
-it found: the quickest check that the receiver path works.
+it found: the quickest check that the receiver and Bluetooth paths work.
 
 ## How it works
 
@@ -25,10 +25,12 @@ Logitech devices speak HID++ 2.0, a vendor protocol carried in HID reports on th
 - `HIDPP.swift`: building requests and reading replies, with no I/O, so the tests cover it with bytes
   captured from a real MX Master 4. A request is a 20-byte long report: `0x11`, the device's slot (1–6),
   a feature index, the function number with our software ID (`0x0B`), and parameters.
-- `ReceiverChannel.swift`: one receiver through IOKit (`IOHIDDeviceSetReport` out, an input report
+- `ReceiverChannel.swift`: one receiver, or one Bluetooth device, through IOKit (`IOHIDDeviceSetReport` out, an input report
   callback in), one request at a time with a two-second timeout. Opened non-exclusively, so Logi
   Options+ keeps working.
-- `BatteryMonitor.swift`: watches for receivers with `IOHIDManager`, and for each slot asks the root
+- `BatteryMonitor.swift`: watches with `IOHIDManager` for receivers (usage page `0xFF00`) and for
+  Bluetooth devices (a `0xFF43` collection, answering at index `0xFF` rather than a slot; opening one
+  needs Input Monitoring, which is requested once and retried on each refresh). For each slot it asks the root
   feature (index 0) where UnifiedBattery (`0x1004`) is, falling back to BatteryStatus (`0x1000`) for
   older devices, then DeviceName (`0x0005`) for the name and kind. The receiver answers an empty slot
   and a sleeping device with the same error, so a device read before stays, marked as not answering.
@@ -40,7 +42,7 @@ Logitech devices speak HID++ 2.0, a vendor protocol carried in HID reports on th
   power, drawn in a bitmap of its own so the gap cut around the bolt stays inside the icon.
 
 No code comes from hidapitester or Solaar (both GPL). Tested with an MX Master 4 on a Logi Bolt
-receiver; Unifying and Lightspeed receivers use the same interface and slots.
+receiver and over Bluetooth; Unifying and Lightspeed receivers use the same interface and slots.
 
 ## Releases and updates
 
