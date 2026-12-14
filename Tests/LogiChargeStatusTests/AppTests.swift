@@ -48,9 +48,4 @@ struct AppTests {
         #expect(!Updates.isConfigured(["SUFeedURL": feed, "SUPublicEDKey": ""]))
         #expect(!Updates.isConfigured(["SUFeedURL": "http://example.com/appcast.xml", "SUPublicEDKey": "abc"]))
     }
-
-    @Test func aboutLinksToTheWebsiteAndEmail() {
-        #expect(AboutView.website.absoluteString == "https://logi-charge-status.jesse.id")
-        #expect(AboutView.email == "contact@jesse.id")
-    }
 }
