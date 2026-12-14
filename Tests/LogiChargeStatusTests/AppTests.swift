@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 @testable import logi_charge_status
 
@@ -19,6 +19,20 @@ struct AppTests {
     @Test func prefersDevicesThatAnswer() {
         #expect(DeviceStatus.shown(in: [device(1, percent: 80), device(2, percent: 5, responding: false)])?.slot == 1)
         #expect(DeviceStatus.shown(in: [device(1, percent: 80, responding: false)])?.slot == 1)
+    }
+
+    @MainActor @Test func aboutWindowClosesFromTheKeyboard() throws {
+        _ = NSApplication.shared
+        let panel = AboutPanel(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        panel.isReleasedWhenClosed = false
+        panel.orderFront(nil)
+        let commandW = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: panel.windowNumber,
+                                                     context: nil, characters: "w", charactersIgnoringModifiers: "w", isARepeat: false, keyCode: 13))
+        #expect(panel.performKeyEquivalent(with: commandW))
+        #expect(!panel.isVisible)
+        panel.orderFront(nil)
+        panel.cancelOperation(nil)
+        #expect(!panel.isVisible)
     }
 
     @Test func updatesNeedAFeedAndAKey() {

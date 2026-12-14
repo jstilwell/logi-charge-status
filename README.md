@@ -24,8 +24,9 @@
 
 ## What it does
 
-- **Battery in the menu bar**: the device's icon and percentage, red when it's low. The icon gets a
-  bolt while the device is charging or plugged in.
+- **Battery in the menu bar**: the device's icon and percentage, red when it's low, and shown when
+  it's low even with percentages turned off. The icon gets a bolt while the device is charging or
+  plugged in. VoiceOver reads each item's device, charge, and state.
 - **Any model**: mice, keyboards, and trackpads; every device paired to every receiver plugged in, and
   every Logitech device connected over Bluetooth.
 - **Your choice of menu bar**: icons, percentages, or both; just the device with the lowest battery, or

@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor
 final class AboutWindowController: NSWindowController {
     init() {
-        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: true)
+        let window = AboutPanel(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: true)
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.title = "About logi-charge-status"
@@ -24,6 +24,19 @@ final class AboutWindowController: NSWindowController {
 
     func show() {
         window?.showFromMenuBar()
+    }
+}
+
+/// Closes on Escape and Command-W. A menu bar app has no main menu, so no File > Close to send Command-W.
+final class AboutPanel: NSWindow {
+    override func cancelOperation(_ sender: Any?) { close() }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.charactersIgnoringModifiers == "w" {
+            close()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
     }
 }
 
