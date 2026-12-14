@@ -46,6 +46,8 @@ final class BatteryMonitor {
     private(set) var openFailure: IOReturn?
     /// Ones macOS wouldn't let us open, as without Input Monitoring access: tried again on each refresh.
     private var unopened: [IOHIDDevice] = []
+    /// Why `devices` is empty, for the menu and `--status`.
+    var nothingRead: String { openFailure == nil ? "No Logitech receiver or device found" : "Couldn't open a Logitech device" }
     var onChange: (() -> Void)?
     /// Called each time a refresh has read every slot.
     var onRefreshed: (() -> Void)?

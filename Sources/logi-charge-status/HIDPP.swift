@@ -138,6 +138,11 @@ struct Battery: Equatable {
 
     /// "86%", or the level for a device without a percentage.
     var summary: String { percent.map { "\($0)%" } ?? level?.rawValue ?? "?" }
+    /// Everything it says, for the menu and `--status`: "86% · Good · On battery". The level only
+    /// alongside a percentage: without one, the summary is the level.
+    var details: String {
+        [summary, percent == nil ? nil : level?.rawValue, charging.rawValue, power?.rawValue].compactMap { $0 }.joined(separator: " · ")
+    }
 }
 
 /// What the device calls itself (DeviceName function 2).

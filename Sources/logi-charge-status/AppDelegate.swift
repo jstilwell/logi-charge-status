@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     private func rebuildMenu() {
         menu.removeAllItems()
         if monitor.devices.isEmpty {
-            menu.addItem(info(monitor.openFailure == nil ? "No Logitech receiver or device found" : "Couldn't open a Logitech device"))
+            menu.addItem(info(monitor.nothingRead))
         }
         // A Bluetooth device can't be read without it, even while a receiver's devices are.
         if monitor.openFailure == kIOReturnNotPermitted {
@@ -88,11 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
             let name = info(device.name, primary: true)
             name.image = NSImage(systemSymbolName: device.kind.symbolName, accessibilityDescription: nil)
             menu.addItem(name)
-            let battery = device.battery
-            // The level only alongside a percentage: without one, the summary is the level.
-            let level: String? = battery.percent == nil ? nil : battery.level?.rawValue
-            let parts: [String?] = [battery.summary, level, battery.charging.rawValue, battery.power?.rawValue]
-            menu.addItem(info(parts.compactMap { $0 }.joined(separator: " · ")))
+            menu.addItem(info(device.battery.details))
             let age = RelativeDateTimeFormatter().localizedString(for: device.updated, relativeTo: .now)
             menu.addItem(info(device.isResponding ? "\(device.connection) · read \(age)" : "Not responding (asleep or off) · read \(age)"))
             menu.addItem(.separator())
