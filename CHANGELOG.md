@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.2 - 12-14-2026
+
+### Fixed
+
+- With Lowest Battery Only, a device that's low and not charging always gets the menu bar, so a lower one that's already charging, or one a bit above low, can't hide it.
+- The menu no longer redraws itself while open when nothing changed, which could close the Menu Bar submenu under the cursor.
+- Once a device that couldn't be opened is gone, the menu stops saying so and stops offering Allow Input Monitoring.
+- `--status` prints the same line for each device as the menu, without repeating its level, and says when a device couldn't be opened.
+
 ## 0.2.1 - 12-14-2026
 
 ### Fixed
