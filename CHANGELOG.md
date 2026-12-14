@@ -12,3 +12,4 @@ All notable changes to this project will be documented in this file.
 - Starts with your Mac when you choose Launch at Login.
 - Updates itself.
 - Prints every device's battery from a terminal with `--status`.
+- The About window links to the website and to contact@jesse.id.

@@ -123,7 +123,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func about() {
         NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(nil)
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: Self.credits])
+    }
+
+    /// The website and contact address, as links, under the version in the About window.
+    static var credits: NSAttributedString {
+        let centered = NSMutableParagraphStyle()
+        centered.alignment = .center
+        let style: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .paragraphStyle: centered]
+        let credits = NSMutableAttributedString()
+        for (title, link) in [("logi-charge-status.jesse.id", "https://logi-charge-status.jesse.id"), ("contact@jesse.id", "mailto:contact@jesse.id")] {
+            if credits.length > 0 { credits.append(NSAttributedString(string: "\n", attributes: style)) }
+            credits.append(NSAttributedString(string: title, attributes: style.merging([.link: URL(string: link)!]) { $1 }))
+        }
+        return credits
     }
 
     @objc private func openInputMonitoring() {
