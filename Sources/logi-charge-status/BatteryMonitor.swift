@@ -137,7 +137,15 @@ final class BatteryMonitor {
             let (name, kind) = try await identity(slot: slot, channel: channel)
             let connection = channel.isBluetooth ? "Bluetooth" : "\(channel.name), slot \(slot)"
             let status = DeviceStatus(id: id, name: name, kind: kind, battery: battery, connection: connection, slot: slot, updated: .now)
-            if let index = devices.firstIndex(where: { $0.id == id }) { devices[index] = status } else { devices.append(status) }
+            if let index = devices.firstIndex(where: { $0.id == id }) {
+                var before = devices[index]
+                before.updated = status.updated
+                devices[index] = status
+                // Only the read time moved: redrawing would rebuild an open menu under the cursor.
+                if before == status { return }
+            } else {
+                devices.append(status)
+            }
         } catch {
             // An empty slot, or a device that's asleep or off: the receiver can't tell them apart,
             // so a device read before stays, marked as not answering.
