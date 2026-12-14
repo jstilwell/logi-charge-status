@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.1 - 12-14-2026
+
+### Fixed
+
+- VoiceOver reads each menu bar item's device, charge, and state, instead of only its percentage or nothing at all.
+- A device that's low and not charging shows its percentage in the menu bar even with percentages turned off, so low battery shows as more than a color.
+- The About window closes with Escape or Command-W.
+- The menu's last item reads Quit logi-charge-status.
+
 ## 0.2.0 - 12-14-2026
 
 ### Added
