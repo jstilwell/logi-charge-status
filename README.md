@@ -29,8 +29,9 @@
   plugged in. VoiceOver reads each item's device, charge, and state.
 - **Any model**: mice, keyboards, and trackpads; every device paired to every receiver plugged in, and
   every Logitech device connected over Bluetooth.
-- **Your choice of menu bar**: icons, percentages, or both; just the device with the lowest battery, or
-  every device side by side. All under **Menu Bar** in its menu.
+- **Your choice of menu bar**: icons, percentages, or both; just the device with the lowest battery
+  (one that's low and not charging comes first), or every device side by side. All under **Menu Bar**
+  in its menu.
 - **Details on click**: each device's charge, level, charging state, power source, and when it was
   last read. A device that's asleep keeps its last reading, marked as not answering.
 - **Light**: reads every five minutes, on wake, and when you open the menu. No Logi Options+ needed,
