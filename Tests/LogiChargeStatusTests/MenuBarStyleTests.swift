@@ -6,7 +6,7 @@ struct MenuBarStyleTests {
     private func device(_ slot: UInt8, percent: Int, charging: Battery.Charging = .discharging, power: Battery.Power? = nil) -> DeviceStatus {
         DeviceStatus(id: "1-\(slot)", name: "Device \(slot)", kind: slot == 1 ? .mouse : .keyboard,
                      battery: Battery(percent: percent, level: nil, charging: charging, power: power),
-                     receiver: "USB Receiver", slot: slot, updated: .now)
+                     connection: "USB Receiver, slot \(slot)", slot: slot, updated: .now)
     }
 
     private func freshDefaults() -> UserDefaults {

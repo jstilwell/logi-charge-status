@@ -13,7 +13,9 @@ enum HIDPP {
     /// notifications, which carry 0.
     static let softwareID: UInt8 = 0x0B
     /// Receivers pair up to six devices, in slots 1 through 6.
-    static let slots: ClosedRange<UInt8> = 1...6
+    static let receiverSlots = Array<UInt8>(1...6)
+    /// A device connected straight to the Mac, over Bluetooth, answers at this index instead.
+    static let directIndex: UInt8 = 0xFF
 
     /// Feature IDs, which each device maps to its own indexes (the root feature, always at index 0,
     /// says which).

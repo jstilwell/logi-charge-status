@@ -6,7 +6,7 @@ struct AppTests {
     private func device(_ slot: UInt8, percent: Int?, level: Battery.Level? = nil, responding: Bool = true) -> DeviceStatus {
         DeviceStatus(id: "1-\(slot)", name: "Device \(slot)", kind: .mouse,
                      battery: Battery(percent: percent, level: level, charging: .discharging, power: nil),
-                     receiver: "USB Receiver", slot: slot, updated: .now, isResponding: responding)
+                     connection: "USB Receiver, slot \(slot)", slot: slot, updated: .now, isResponding: responding)
     }
 
     @Test func showsTheDeviceWithTheLeastCharge() {
